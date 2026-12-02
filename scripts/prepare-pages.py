@@ -1,5 +1,6 @@
 from pathlib import Path
 import argparse, re, shutil
+from canonical_metadata import normalise_tree
 p=argparse.ArgumentParser();p.add_argument('--base-path',default='');args=p.parse_args()
 base=args.base_path.rstrip('/')
 source=Path('dist');target=Path('_site')
@@ -12,5 +13,6 @@ for path in target.rglob('*'):
             text=re.sub(r"([\"'])/(?!/)([^\"'<>\r\n]*)\1",lambda m:m[1]+base+'/'+m[2]+m[1],text)
             text=re.sub(r'url\(/(?!/)', 'url('+base+'/',text)
         path.write_text(text,encoding='utf-8')
+normalise_tree(target)
 (target/'.nojekyll').touch()
 print('Prepared',sum(p.is_file() for p in target.rglob('*')),'files for',base or '/')
